@@ -1,0 +1,175 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/space-grotesk';
+@import '@fontsource-variable/jetbrains-mono';
+
+/* Dark mode is controlled by a "dark" class on <html> (dark is the default). */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * Design tokens. Light values on :root, dark values on .dark.
+ * Components use the Tailwind names below (bg-bg, text-fg, border-line, ...),
+ * so both themes stay in sync automatically.
+ */
+:root {
+  /* Light theme (default): deep ink text on soft white, strong blue accent */
+  --bg: #f6f7fb;
+  --bg-2: #eceff6;
+  --card: #ffffff;
+  --fg: #0b1222;
+  --muted: #3c4859;
+  --line: #d5dbe6;
+  --accent: #1d4ed8;
+  --accent-2: #6d28d9;
+  --success: #15803d;
+  --glass: rgb(255 255 255 / 0.85);
+  --grid: rgb(15 23 42 / 0.05);
+}
+.dark {
+  /* Dark theme: lifted navy surfaces, near-white text, light accents for contrast */
+  --bg: #0f1629;
+  --bg-2: #18213a;
+  --card: #1a2440;
+  --fg: #f8fafc;
+  --muted: #d3dbe7;
+  --line: #2f3b5c;
+  --accent: #93c5fd;
+  --accent-2: #c4b5fd;
+  --success: #4ade80;
+  --glass: rgb(20 28 50 / 0.88);
+  --grid: rgb(203 213 225 / 0.06);
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-bg-2: var(--bg-2);
+  --color-card: var(--card);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-accent-2: var(--accent-2);
+  --color-success: var(--success);
+  --color-glass: var(--glass);
+  --font-sans: 'Inter Variable', 'Segoe UI', system-ui, sans-serif;
+  --font-display: 'Space Grotesk Variable', 'Segoe UI', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5rem;
+  }
+  body {
+    @apply bg-bg text-fg font-sans antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  h1, h2, h3, h4 {
+    @apply font-display;
+    text-wrap: balance;
+  }
+  ::selection {
+    background: color-mix(in srgb, var(--accent) 30%, transparent);
+  }
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  .section {
+    @apply relative mx-auto w-full max-w-6xl px-4 py-20 sm:px-6 md:py-28;
+  }
+  .eyebrow {
+    @apply font-mono text-xs tracking-[0.18em] uppercase text-accent;
+  }
+  .glass {
+    background: var(--glass);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    @apply border border-line;
+  }
+  .card {
+    @apply rounded-2xl border border-line bg-card;
+  }
+  /* Thin gradient border, used on feature panels (like the skills orbit). */
+  .gradient-border {
+    position: relative;
+    border-radius: 1.25rem;
+    background: var(--card);
+  }
+  .gradient-border::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    padding: 1px;
+    border-radius: inherit;
+    background: linear-gradient(135deg, var(--accent), transparent 35%, transparent 65%, var(--accent-2));
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+  .chip {
+    @apply inline-flex items-center gap-1.5 rounded-md border border-line bg-bg-2 px-2.5 py-1 font-mono text-xs text-fg;
+  }
+  .grid-bg {
+    background-image:
+      linear-gradient(var(--grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size: 44px 44px;
+  }
+}
+
+/* Buttons are utilities so they can be combined with modifiers like !px-4. */
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold transition-all duration-200 cursor-pointer;
+}
+@utility btn-primary {
+  @apply btn bg-fg text-bg hover:-translate-y-0.5 hover:shadow-lg;
+}
+@utility btn-ghost {
+  @apply btn border border-line bg-card text-fg hover:-translate-y-0.5 hover:border-accent;
+}
+
+/*
+ * Page background and text live outside any layer on purpose, so they win over
+ * host or browser default styles (unlayered rules beat layered ones).
+ */
+html, body {
+  background-color: var(--bg);
+  color: var(--fg);
+}
+
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+@keyframes spin-slow {
+  to { transform: rotate(360deg); }
+}
+@keyframes counter-spin {
+  to { transform: rotate(-360deg); }
+}
+@keyframes pulse-ring {
+  0% { transform: scale(0.9); opacity: 0.6; }
+  100% { transform: scale(1.6); opacity: 0; }
+}
+@keyframes radar {
+  to { transform: rotate(360deg); }
+}
+@keyframes dash {
+  to { stroke-dashoffset: -40; }
+}
